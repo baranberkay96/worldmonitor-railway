@@ -72,7 +72,13 @@ ENV VITE_VARIANT=${VITE_VARIANT}
 COPY --from=source /src/ ./
 RUN npm ci --ignore-scripts
 # Attribution drift gate runs on the pristine tree, before generated files appear.
-RUN npm run build:crawlable-corpus && npm run build:sitemap
+# The corpus build rejects a live-pulse snapshot older than 10 days, and the
+# pinned release's snapshot is frozen at its release date, so these two SEO
+# steps run with Date.now() pinned to the snapshot day (patches/
+# pin-build-clock.mjs). Output matches what upstream built at release time.
+COPY patches/pin-build-clock.mjs /opt/railway/pin-build-clock.mjs
+RUN NODE_OPTIONS="${NODE_OPTIONS} --import=/opt/railway/pin-build-clock.mjs" \
+    sh -c 'npm run build:crawlable-corpus && npm run build:sitemap'
 RUN node scripts/generate-inventory-facts.mjs
 RUN node docker/build-handlers.mjs
 RUN npm run build:pro
