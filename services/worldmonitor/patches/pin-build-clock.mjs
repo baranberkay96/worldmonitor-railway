@@ -1,4 +1,5 @@
-// Preload for the SEO corpus/sitemap build steps only (node --import).
+// Preload for upstream's snapshot-gated build steps (node --import): the SEO
+// corpus/sitemap and the pro page prerender (GitHub-stars snapshot, max 45 days).
 //
 // Upstream's build-crawlable-corpus.mjs refuses to run when the newest
 // committed docs/snapshots/crawlable-live-pulse-<date>.json is more than 10
@@ -7,10 +8,19 @@
 // the snapshot day (noon UTC) so the build produces exactly the pages upstream
 // would have built when the release was cut. new Date(...) with arguments and
 // all other time APIs are untouched; only the "current time" reads change.
-import { readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
-const SNAPSHOT_DIR = join(process.cwd(), 'docs', 'snapshots');
+// npm scripts may run from a subdirectory (build:pro runs in pro-test/), so
+// walk up from the working directory to the repo's docs/snapshots.
+function findSnapshotDir(start) {
+  for (let dir = start; ; dir = dirname(dir)) {
+    const candidate = join(dir, 'docs', 'snapshots');
+    if (existsSync(candidate)) return candidate;
+    if (dirname(dir) === dir) throw new Error(`pin-build-clock: no docs/snapshots above ${start}`);
+  }
+}
+const SNAPSHOT_DIR = findSnapshotDir(process.cwd());
 const SNAPSHOT_RE = /^crawlable-live-pulse-(\d{4}-\d{2}-\d{2})\.json$/;
 
 const dates = readdirSync(SNAPSHOT_DIR)

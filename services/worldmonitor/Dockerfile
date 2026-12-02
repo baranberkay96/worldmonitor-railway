@@ -81,7 +81,9 @@ RUN NODE_OPTIONS="${NODE_OPTIONS} --import=/opt/railway/pin-build-clock.mjs" \
     sh -c 'npm run build:crawlable-corpus && npm run build:sitemap'
 RUN node scripts/generate-inventory-facts.mjs
 RUN node docker/build-handlers.mjs
-RUN npm run build:pro
+# build:pro's prerender rejects a GitHub-stars snapshot older than 45 days;
+# same frozen-snapshot problem, same pinned clock.
+RUN NODE_OPTIONS="${NODE_OPTIONS} --import=/opt/railway/pin-build-clock.mjs" npm run build:pro
 RUN npx tsc && npx vite build
 RUN test -s dist/pro/index.html && test -s dist/pro/welcome.html
 
