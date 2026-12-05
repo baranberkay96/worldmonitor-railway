@@ -1,10 +1,10 @@
-# World Monitor v2 Global Intelligence Dashboard — Railway template spec
+# World Monitor Global Intelligence Dashboard — Railway template spec
 
 ## Listing
 
 | Field | Value |
 |---|---|
-| Name | **World Monitor v2 Global Intelligence Dashboard** (`v2` = World Monitor major version; source pinned to `v2.11.1`) |
+| Name | **World Monitor Global Intelligence Dashboard** (`v2` = World Monitor major version; source pinned to `v2.11.1`) |
 | Description | Real-time news, conflict and market signals on one AI-powered map. (66 chars) |
 | Category | Analytics |
 | Tags | worldmonitor, osint, geopolitics, dashboard, news, maps, markets, intelligence, mcp |
